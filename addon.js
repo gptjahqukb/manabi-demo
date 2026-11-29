@@ -148,7 +148,7 @@
       setTimeout(function () {
         if (!moved && t2 && t2.contains(td)) { moved = true; t2.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         setDone(td, true); num.textContent = left(); if (i === todo.length - 1) later(500, finish);
-      }, 700 + i * 30);
+      }, 700 + i * Math.min(30, 4500 / todo.length));
     });
     if (!todo.length) finish();
   }
