@@ -27,7 +27,7 @@
 <main>
   <div class="note">※ 発表用に作ったデモの準備ページです。実在のサービスではありません。</div>
   <h1>新しい実演の準備</h1>
-  <p class="lead">「外付けファイル読み取り」で、課題が一気に「提出済」になる演出です。iPadのSafariで、前日までに1〜3をやっておきます。</p>
+  <p class="lead">「外付けファイル読み取り」で、課題が一気に「提出済」になる演出です。本番で使う端末（MacBook または iPad）で、前日までに1〜3をやっておきます。</p>
 
   <section>
     <h2><span>1</span>ファイルをiPadに保存する</h2>
@@ -35,12 +35,17 @@
     <div class="row"><a class="btn" href="ai-answers.json" download="AI解答データ.json">AI解答データ.json を保存</a></div>
     <ol>
       <li>ボタンを押して、ダウンロードする</li>
-      <li>「ファイル」アプリの「ダウンロード」に入っていることを確かめる</li>
+      <li><b>Mac</b>：Finderの「ダウンロード」フォルダに入っていることを確かめる</li>
+      <li><b>iPad</b>：「ファイル」アプリの「ダウンロード」に入っていることを確かめる</li>
     </ol>
   </section>
 
   <section>
     <h2><span>2</span>ブックマークレットを登録する</h2>
+    <p><b>Mac（Safari・Chrome）</b>：下のボタンを、ブックマークバーまでドラッグするだけで登録できます。<br>
+    <small>ブックマークバーが見えないとき：Safariは「表示」→「お気に入りバーを表示」、Chromeは ⌘＋Shift＋B</small></p>
+    <div class="row"><a class="btn" id="drag" href="javascript:(function(){var s=document.createElement('script');s.src='https://gptjahqukb.github.io/manabi-demo/addon.js?t='+Date.now();document.body.appendChild(s);})();" style="background:#1e8a4c">⇱ ファイル読み取り</a><span id="dmsg" aria-live="polite"></span></div>
+    <p style="margin-top:14px"><b>iPad</b>：下の1行をコピーして登録します。</p>
     <textarea id="code" readonly>javascript:(function(){var s=document.createElement('script');s.src='https://gptjahqukb.github.io/manabi-demo/addon.js?t='+Date.now();document.body.appendChild(s);})();</textarea>
     <div class="row"><button class="btn" id="copy" type="button">コピー</button><span id="msg" aria-live="polite"></span></div>
     <ol>
@@ -56,9 +61,9 @@
     <div class="row"><a class="btn" href="index.html?v=2">実演用のトップページを開く</a></div>
     <ol>
       <li>トップの「報告宿題サポート」を押すと、未提出だらけの課題一覧が出る</li>
-      <li>課題一覧の画面で、アドレスバーに <code>ファイル読み取り</code> と入力し、出てきたブックマークを押す</li>
-      <li>右からパネルが出たら「ファイルを選ぶ」→「ファイル」の「ダウンロード」→ AI解答データ.json</li>
-      <li>「ページを再読み込みしてください」と出たら、Safariの再読み込みボタンを押す → 全部「済」になっている</li>
+      <li>課題一覧の画面で、ブックマーク「ファイル読み取り」を押す（Mac：ブックマークバー／iPad：アドレスバーに <code>ファイル読み取り</code> と入力して、出てきたブックマーク）</li>
+      <li>右からパネルが出たら「ファイルを選ぶ」→「ダウンロード」→ AI解答データ.json</li>
+      <li>「ページを再読み込みしてください」と出たら、再読み込み（Mac：⌘＋R／iPad：再読み込みボタン）→ 全部「済」になっている</li>
     </ol>
     <p>もう一度やるときは、上の「実演用のトップページを開く」から開き直すと、全部「未」に戻ります。</p>
     <div class="row"><button class="btn" id="reset" type="button" style="background:#5d6678">今すぐ「未」に戻す</button><span id="rmsg" aria-live="polite"></span></div>
@@ -73,6 +78,8 @@
       navigator.clipboard.writeText(t.value).then(function () { m.textContent = 'コピーしました'; }, sel);
     } else sel();
   });
+  // ドラッグ用のボタンは、押しても何もしない（ブックマークバーへドラッグして使う）
+  document.getElementById('drag').addEventListener('click', function (e) { e.preventDefault(); document.getElementById('dmsg').textContent = '押すのではなく、ブックマークバーへドラッグしてください'; });
   document.getElementById('reset').addEventListener('click', function () {
     try { localStorage.removeItem('zz-v2-filled'); sessionStorage.removeItem('zz-v2-filled'); } catch (e) {}
     document.getElementById('rmsg').textContent = '「未」に戻しました';
