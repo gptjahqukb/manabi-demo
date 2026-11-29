@@ -98,7 +98,7 @@
       <section class="panel">
         <span class="tag orange">ただいま授業中！</span>
         <div class="tiles">
-          <a class="tile report" href="tasks.html">📝 報告宿題<br>サポート ➔</a>
+          <a class="tile report" id="toTasks" href="tasks.html">📝 報告宿題<br>サポート ➔</a>
           <a class="tile library" href="#">Library</a>
           <a class="tile study" href="#">📚 Study<sup>+</sup> ➔</a>
         </div>
@@ -200,5 +200,6 @@
 <footer>© サンプル学習キャンパス（デモ）</footer>
 </div>
 <script src="fit.js"></script>
+<script>if (/[?&]v=2/.test(location.search)) document.getElementById('toTasks').href = 'tasks.html?v=2';</script>
 
 </html>
