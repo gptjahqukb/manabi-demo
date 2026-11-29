@@ -1,6 +1,7 @@
 /* 外付けファイル読み取り（発表用デモの演出。サンプル学習キャンパスのデモページ専用）
    ブックマークレットから読み込まれ、画面の右にパネルを出す。
-   ファイルを選ぶと読み込んでいるように見せて、未提出のマスを順に「済」に変える。
+   ファイルを選ぶと読み込んでいるように見せて、「再読み込みしてください」と出す。
+   再読み込みすると、課題一覧のページが全部「済」で表示される（このブラウザに印を残すだけ）。
    ※ 見せるための演出。ファイルの中身で何かを解いたり、どこかへ送ったりはしない。 */
 (function () {
   var d = document;
@@ -47,6 +48,7 @@
     '#zzp.mini{top:auto;bottom:12px;width:280px;max-height:440px;transition:transform .7s cubic-bezier(.2,.9,.2,1),width .5s,max-height .5s}',
     '#zzp.mini .log,#zzp.mini .file,#zzp.mini .bar,#zzp.mini .ft{display:none}',
     '#zzp.mini .bd{padding:10px 16px 14px}#zzp.mini .ok{padding:4px 0}#zzp.mini .ok .c{width:44px;height:44px;margin-bottom:6px}#zzp.mini .ok b{font-size:16px}',
+    '#zzp .bd>*{flex:none}#zzp.fin .log{display:none}',
     '.zz-hide{display:none!important}'
   ].join('');
   var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st);
@@ -128,51 +130,21 @@
         if (it && k < n) say('  ' + it['科目'] + '　' + it['種類'] + ' 第' + it['回'] + '回 … 照合OK', 'g');
         if (k === n && items.length > n - 1) say('  …ほか ' + (items.length - (n - 1)) + ' 件', 'g');
         fill.style.width = Math.min(100, k / n * 100) + '%';
-        if (k >= n) { clearInterval(timer); later(400, function () { say('> 読み込み完了：' + cells.length + ' 件'); apply(); }); }
+        if (k >= n) { clearInterval(timer); later(400, function () { say('> 読み込み完了：' + cells.length + ' 件'); done(); }); }
       }, 100);
     }
     if (file) { var r = new FileReader(); r.onload = function () { go(String(r.result)); }; r.onerror = function () { go(''); }; r.readAsText(file); }
     else go('');
   }
 
-  // 3. 一気に「済」へ
-  function apply() {
-    p.classList.add('mini');
-    var t1 = d.getElementById('table1'), t2 = d.getElementById('table2'), moved = false;
-    if (t1) t1.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    var big = el('<div class="big"><div class="n" id="zzn">' + left() + '</div><div class="l">未提出</div></div>');
-    body.insertBefore(big, body.firstChild);
-    var num = d.getElementById('zzn');
-    var todo = cells.filter(function (td) { return td.getAttribute('data-zz') === '0'; });
-    todo.forEach(function (td, i) {
-      setTimeout(function () {
-        if (!moved && t2 && t2.contains(td)) { moved = true; t2.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        setDone(td, true); num.textContent = left(); if (i === todo.length - 1) later(500, finish);
-      }, 700 + i * Math.min(30, 4500 / todo.length));
-    });
-    if (!todo.length) finish();
+  // 3. 読み込みが終わったら、印を残して「再読み込みしてください」と出す
+  function done() {
+    try { localStorage.setItem('zz-v2-filled', '1'); } catch (e) {}
+    try { sessionStorage.setItem('zz-v2-filled', '1'); } catch (e) {}
+    var RELOAD = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#081028" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+    var ok = el('<div class="ok"><div class="c">' + RELOAD + '</div><b>読み込みが終わりました</b><p>反映するには、ページを再読み込みしてください</p>' +
+      '<div class="row" style="margin-top:12px"><button class="btn sub" id="zzre" type="button">再読み込み</button></div></div>');
+    p.classList.add('fin'); body.appendChild(ok); body.scrollTop = 0;
+    d.getElementById('zzre').onclick = function () { location.reload(); };
   }
-
-  // 4. 完了 → 自由に切り替えられる
-  var finished = false;
-  function finish() {
-    if (finished) return; finished = true;
-    d.body.classList.add('zz-edit');
-    var ok = el('<div class="ok"><div class="c">' + CHECK + '</div><b>すべて「提出済」になりました</b><p>マスをタップすると、自由に切り替えられます</p>' +
-      '<div class="row" style="margin-top:12px"><button class="btn" id="zzall" type="button">全部 済にする</button><button class="btn sub" id="zzundo" type="button">元に戻す</button></div></div>');
-    body.appendChild(ok); body.scrollTop = body.scrollHeight;
-    d.getElementById('zzall').onclick = function () {
-      cells.filter(function (td) { return td.getAttribute('data-zz') === '0'; }).forEach(function (td, i) { setTimeout(function () { setDone(td, true); upd(); }, i * 20); });
-    };
-    d.getElementById('zzundo').onclick = function () { cells.forEach(function (td) { if (td.getAttribute('data-zz') === '1') setDone(td, false); }); upd(); };
-  }
-  function upd() { var n = d.getElementById('zzn'); if (n) n.textContent = left(); }
-  // 切り替えモード中は、マスを押してもページを移動しない
-  d.addEventListener('click', function (e) {
-    if (!d.body.classList.contains('zz-edit')) return;
-    var td = e.target.closest && e.target.closest('td[data-zz]');
-    if (!td) return;
-    e.preventDefault(); e.stopPropagation();
-    setDone(td, td.getAttribute('data-zz') !== '1'); upd();
-  }, true);
 })();

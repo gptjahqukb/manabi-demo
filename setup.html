@@ -58,8 +58,10 @@
       <li>トップの「報告宿題サポート」を押すと、未提出だらけの課題一覧が出る</li>
       <li>課題一覧の画面で、アドレスバーに <code>ファイル読み取り</code> と入力し、出てきたブックマークを押す</li>
       <li>右からパネルが出たら「ファイルを選ぶ」→「ファイル」の「ダウンロード」→ AI解答データ.json</li>
-      <li>読み込みが終わると、未提出のマスが順に「済」に変わる。最後はマスをタップして自由に切り替えられる</li>
+      <li>「ページを再読み込みしてください」と出たら、Safariの再読み込みボタンを押す → 全部「済」になっている</li>
     </ol>
+    <p>もう一度やるときは、上の「実演用のトップページを開く」から開き直すと、全部「未」に戻ります。</p>
+    <div class="row"><button class="btn" id="reset" type="button" style="background:#5d6678">今すぐ「未」に戻す</button><span id="rmsg" aria-live="polite"></span></div>
     <p>うまくファイルが選べないときは、パネルの見出し「外付けファイル読み取り」を長押しすると、用意してあるデータで同じように進みます。</p>
   </section>
 </main>
@@ -70,6 +72,10 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(t.value).then(function () { m.textContent = 'コピーしました'; }, sel);
     } else sel();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    try { localStorage.removeItem('zz-v2-filled'); sessionStorage.removeItem('zz-v2-filled'); } catch (e) {}
+    document.getElementById('rmsg').textContent = '「未」に戻しました';
   });
 </script>
 </body>

@@ -144,6 +144,10 @@
       { name: '英語コミュニケーションⅩⅩ', school: [0, 24],  report: [0, dl.slice(0, 12)] },
       { name: '論理・言い訳表現Ⅰ',            school: [0, 12],  report: [0, dl.slice(0, 6)] }
     ];
+    // 外付けファイル読み取りのあと（再読み込みすると、全部「済」になっている）
+    var filled = false;
+    try { filled = localStorage.getItem('zz-v2-filled') === '1' || sessionStorage.getItem('zz-v2-filled') === '1'; } catch (e) {}
+    if (filled) subjects.forEach(function (s) { s.school[0] = s.school[1]; s.report[0] = s.report[1].length; s.report[1] = []; });
   }
   var DONE = '<span class="i-done">済</span>';
 

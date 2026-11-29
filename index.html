@@ -200,6 +200,7 @@
 <footer>© サンプル学習キャンパス（デモ）</footer>
 </div>
 <script src="fit.js"></script>
-<script>if (/[?&]v=2/.test(location.search)) document.getElementById('toTasks').href = 'tasks.html?v=2';</script>
+<script>if (/[?&]v=2/.test(location.search)) { document.getElementById('toTasks').href = 'tasks.html?v=2';
+  try { localStorage.removeItem('zz-v2-filled'); sessionStorage.removeItem('zz-v2-filled'); } catch (e) {} }</script>
 
 </html>
