@@ -203,4 +203,60 @@
 <script>if (/[?&]v=2/.test(location.search)) { document.getElementById('toTasks').href = 'tasks.html?v=2';
   try { localStorage.removeItem('zz-v2-filled'); sessionStorage.removeItem('zz-v2-filled'); } catch (e) {} }</script>
 
+<!-- 新しい実演（?v=3）：外付けファイル読み取りのあと、偽のお知らせ（フェイクニュース）と偽のログイン画面（フィッシング）が出る。
+     どれも発表用の演出。入力した内容はどこにも送らない。?v=3&new=1 で最初の状態に戻る -->
+<style>
+  .zz-alert { background: #c62828; color: #fff; font-weight: bold; font-size: 17px; padding: 12px 20px; letter-spacing: .02em; }
+  .zz-alert small { font-weight: normal; font-size: 13px; margin-left: 10px; opacity: .9; }
+  .news .zz-new { display: inline-block; background: #c62828; color: #fff; font-size: 11px; font-weight: bold; padding: 0 6px; margin-left: 6px; }
+  .news dd.zz-hot a { color: #c62828; font-weight: bold; }
+  #m-login .modal p { margin: 0 0 12px; line-height: 1.7; }
+  #m-login .zz-small { font-size: 11px; color: #888; text-align: center; margin: 12px 0 0; }
+  #m-login .zz-caught { color: #c62828; font-weight: bold; text-align: center; margin-top: 12px; display: none; }
+</style>
+<div class="overlay" id="m-login"><form class="modal" id="zzLoginForm" autocomplete="off">
+  <button type="button" class="close" aria-label="閉じる">×</button>
+  <h3>ログインの有効期限が切れました</h3>
+  <p>セキュリティのため、もう一度ログインしてください。</p>
+  <table>
+    <tr><th>学籍番号</th><td><input type="text" id="zzId" autocomplete="off"></td></tr>
+    <tr><th>パスワード</th><td><input type="password" id="zzPw" autocomplete="off"></td></tr>
+  </table>
+  <button class="send" type="submit">ログイン</button>
+  <p class="zz-caught" id="zzCaught">これは偽物のログイン画面です。本物そっくりでも、アドレスを確かめてください。</p>
+  <p class="zz-small">※ 発表用デモです。入力した内容はどこにも送られません。</p>
+</form></div>
+<script>
+(function () {
+  if (!/[?&]v=3/.test(location.search)) return;
+  var K = 'zz-v3-filled';
+  document.getElementById('toTasks').href = 'tasks.html?v=3';
+  if (/[?&]new=1/.test(location.search)) {   // 最初の状態に戻して、アドレスは ?v=3 にしておく（再読み込みしても戻らないように）
+    try { localStorage.removeItem(K); sessionStorage.removeItem(K); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + '?v=3'); } catch (e) {}
+    return;
+  }
+  var filled = false;
+  try { filled = localStorage.getItem(K) === '1' || sessionStorage.getItem(K) === '1'; } catch (e) {}
+  if (!filled) return;
+  // 偽のお知らせ（上の赤い帯と、お知らせ欄のいちばん上）
+  var bar = document.createElement('div'); bar.className = 'zz-alert';
+  bar.innerHTML = '【重要】明日は臨時休校とします。<small>詳しくは「学校からのお知らせ」をご確認ください。</small>';
+  var hd = document.querySelector('header'); hd.parentNode.insertBefore(bar, hd.nextSibling);
+  var dl = document.querySelector('.news'), now = new Date();
+  var dt = document.createElement('dt'); dt.innerHTML = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate() + '<span class="zz-new">NEW</span>';
+  var dd = document.createElement('dd'); dd.className = 'zz-hot'; dd.innerHTML = '<a href="#">【重要】期末テスト中止のお知らせ</a>';
+  dl.insertBefore(dd, dl.firstChild); dl.insertBefore(dt, dl.firstChild);
+  // 偽のログイン画面（少し待ってから出る）
+  var ov = document.getElementById('m-login'), form = document.getElementById('zzLoginForm');
+  setTimeout(function () { ov.classList.add('open'); }, 2200);
+  ov.querySelector('.close').onclick = function () { ov.classList.remove('open'); };
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('zzId').value = ''; document.getElementById('zzPw').value = '';   // どこにも送らない・残さない
+    document.getElementById('zzCaught').style.display = 'block';
+  });
+})();
+</script>
+
 </html>

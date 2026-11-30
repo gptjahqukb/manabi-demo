@@ -116,7 +116,7 @@
         <p class="foot"><span class="b">青色の済</span>はポータルで提出、<span class="r">赤色の済</span>はマークシート等で提出</p>
       </div>
     </div>
-    <p id="back"><a href="index.html">← 戻る</a></p>
+    <p id="back"><a href="index.html" id="backTop">← 戻る</a></p>
   </div>
   <div id="footer">© サンプル学習キャンパス（デモ）</div>
 </div>
@@ -133,7 +133,7 @@
     { name: '論理・表現Ⅰ',            school: [12, 12], report: [6, []] }
   ];
   // 新しい実演用（URLに ?v=2）：全部が未提出の状態
-  if (/[?&]v=2/.test(location.search)) {
+  if (/[?&]v=[23]/.test(location.search)) {
     var dl = ['12/5', '12/12', '12/19', '1/9', '1/16', '1/23', '1/30', '2/6', '2/13', '2/20', '2/27', '3/6'];
     subjects = [
       { name: '保健体育Ⅴ',               school: [0, 24], report: [0, dl.slice(0, 12)] },
@@ -146,7 +146,8 @@
     ];
     // 外付けファイル読み取りのあと（再読み込みすると、全部「済」になっている）
     var filled = false;
-    try { filled = localStorage.getItem('zz-v2-filled') === '1' || sessionStorage.getItem('zz-v2-filled') === '1'; } catch (e) {}
+    var fk = /[?&]v=3/.test(location.search) ? 'zz-v3-filled' : 'zz-v2-filled';
+    try { filled = localStorage.getItem(fk) === '1' || sessionStorage.getItem(fk) === '1'; } catch (e) {}
     if (filled) subjects.forEach(function (s) { s.school[0] = s.school[1]; s.report[0] = s.report[1].length; s.report[1] = []; });
   }
   var DONE = '<span class="i-done">済</span>';
@@ -197,5 +198,6 @@
 </script>
 <script src="dialog.js"></script>
 <script src="fit.js"></script>
+<script>if (/[?&]v=3/.test(location.search)) document.getElementById('backTop').href = 'index.html?v=3';</script>
 </body>
 </html>

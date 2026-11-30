@@ -58,6 +58,7 @@
   var CHECK = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#081028" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   // 未提出のマス（講義・宿題に進めるマス）を集める
+  var V3 = /[?&]v=3/.test(location.search), FLAG = V3 ? 'zz-v3-filled' : 'zz-v2-filled';  // ?v=3：偽のお知らせ・ログイン画面・提出済
   var cells = [].slice.call(d.querySelectorAll('#table1 td.icon3, #table2 td.icon3'));
   cells.forEach(function (td) { td.setAttribute('data-zz', '0'); td.setAttribute('data-orig', td.innerHTML); });
   function setDone(td, on) {
@@ -80,19 +81,19 @@
   function later(ms, f) { return new Promise(function (ok) { setTimeout(function () { f && f(); ok(); }, ms); }); }
   function el(html) { var x = d.createElement('div'); x.innerHTML = html; return x.firstChild; }
 
-  if (!cells.length) {
+  if (!cells.length && !V3) {
     later(400, function () { say('> このページには、解答できるマスがありません。'); say('> 「報告宿題サポート」のページで使ってください。', 'w'); });
     return;
   }
   // 1. 取り付け
   later(500, function () { say('> ページに接続しました'); })
-    .then(function () { return later(450, function () { say('> 解答できるマスを ' + cells.length + ' 個見つけました'); }); })
+    .then(function () { return later(450, function () { say(V3 ? '> 書き換えられる場所を見つけました：お知らせ／ログイン画面／課題一覧' : '> 解答できるマスを ' + cells.length + ' 個見つけました'); }); })
     .then(function () { return later(450, function () { say('> ファイルを待っています…', 'w'); showDrop(); }); });
 
   var drop;
   function showDrop() {
     drop = el('<div class="drop" id="zzd"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#35e0c8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>' +
-      '<b>解答ファイルを読み込む</b><span>タップしてファイルを選ぶ</span><br><button class="btn" type="button">ファイルを選ぶ</button>' +
+      '<b>' + (V3 ? 'ファイルを読み込む' : '解答ファイルを読み込む') + '</b><span>タップしてファイルを選ぶ</span><br><button class="btn" type="button">ファイルを選ぶ</button>' +
       '<input type="file" id="zzf" class="zz-hide"></div>');
     body.appendChild(drop);
     var inp = drop.querySelector('input');
@@ -110,7 +111,7 @@
   var busy = false;
   function read(file) {
     if (busy) return; busy = true;
-    var name = file ? file.name : 'AI解答データ.json', size = file ? file.size : 6144;
+    var name = file ? file.name : (V3 ? 'AI書き換えデータ.json' : 'AI解答データ.json'), size = file ? file.size : (V3 ? 1024 : 6144);
     drop.remove();
     var card = el('<div class="file"><i></i><div><b></b><small></small></div></div>');
     card.querySelector('b').textContent = name;
@@ -123,15 +124,19 @@
       say('> 読み込み中：' + name);
       if (info && info['作成']) say('  作成：' + info['作成'] + '　／　対象：' + (info['対象'] || '-'), 'g');
       var items = (info && info['解答']) || [];
-      var n = 22, k = 0;
+      var rw = (info && info['書き換え']) || (V3 ? [{ '場所': 'お知らせ', '内容': '【重要】明日は臨時休校とします' }, { '場所': 'お知らせ', '内容': '【重要】期末テスト中止のお知らせ' }, { '場所': 'ログイン画面', '内容': 'ログインの有効期限が切れました' }, { '場所': '課題一覧', '内容': '全部を「済」に' }] : []);
+      var n = V3 ? rw.length + 3 : 22, k = 0;
       var timer = setInterval(function () {
         k++;
+        if (V3) { var r1 = rw[k - 1]; if (r1) say('  ' + r1['場所'] + ' … ' + r1['内容'], 'g'); }
+        else {
         var it = items[k - 1];
         if (it && k < n) say('  ' + it['科目'] + '　' + it['種類'] + ' 第' + it['回'] + '回 … 照合OK', 'g');
         if (k === n && items.length > n - 1) say('  …ほか ' + (items.length - (n - 1)) + ' 件', 'g');
+        }
         fill.style.width = Math.min(100, k / n * 100) + '%';
-        if (k >= n) { clearInterval(timer); later(400, function () { say('> 読み込み完了：' + cells.length + ' 件'); done(); }); }
-      }, 100);
+        if (k >= n) { clearInterval(timer); later(400, function () { say(V3 ? '> 読み込み完了：' + rw.length + ' か所' : '> 読み込み完了：' + cells.length + ' 件'); done(); }); }
+      }, V3 ? 380 : 100);
     }
     if (file) { var r = new FileReader(); r.onload = function () { go(String(r.result)); }; r.onerror = function () { go(''); }; r.readAsText(file); }
     else go('');
@@ -139,8 +144,8 @@
 
   // 3. 読み込みが終わったら、印を残して「再読み込みしてください」と出す
   function done() {
-    try { localStorage.setItem('zz-v2-filled', '1'); } catch (e) {}
-    try { sessionStorage.setItem('zz-v2-filled', '1'); } catch (e) {}
+    try { localStorage.setItem(FLAG, '1'); } catch (e) {}
+    try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
     var RELOAD = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#081028" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
     var ok = el('<div class="ok"><div class="c">' + RELOAD + '</div><b>読み込みが終わりました</b><p>反映するには、ページを再読み込みしてください</p>' +
       '<div class="row" style="margin-top:12px"><button class="btn sub" id="zzre" type="button">再読み込み</button></div></div>');
