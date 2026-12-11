@@ -27,19 +27,19 @@
 <main>
   <div class="note">※ 発表用に作ったデモの準備ページです。実在のサービスではありません。</div>
   <h1>実演の準備</h1>
-  <p class="lead">ブックマーク「AI書き換え」を押すと、本物そっくりのサイトに偽のお知らせ（フェイクニュース）が出て、課題が全部「済」に変わる（偽造）演出です。どれもこのブラウザの中で表示を変えるだけで、何も提出されず、どこにも送られません。本番で使うMacで、前日までに1〜2をやっておきます。</p>
+  <p class="lead">ブックマーク「✦ AI」を押すと、右にAIのチャット画面が出て、頼む文が打ち込まれます。送ると、本物そっくりのサイトに偽のお知らせ（フェイクニュース）が出たり、課題が全部「済」に変わったり（偽造）します。中で本物のAIは動いておらず、決まった文が出て、このブラウザの中で表示を変えるだけです。何も提出されず、どこにも送られません。本番で使うMacで、前日までに1〜2をやっておきます。</p>
 
   <section>
-    <h2><span>1</span>ブックマーク「AI書き換え」を登録する</h2>
-    <p><b>Mac（Safari・Chrome）</b>：下のボタンを、ブックマークバーまでドラッグするだけで登録できます。名前は <code>AI書き換え</code> にしておきます（前に「ファイル読み取り」で登録してあれば、名前を変えるだけで使えます）。<br>
+    <h2><span>1</span>ブックマーク「✦ AI」を登録する</h2>
+    <p><b>Mac（Safari・Chrome）</b>：下のボタンを、ブックマークバーまでドラッグするだけで登録できます。名前は <code>✦ AI</code> にしておきます（前に「AI書き換え」や「ファイル読み取り」で登録してあれば、名前を変えるだけで使えます。中身は同じです）。<br>
     <small>ブックマークバーが見えないとき：Safariは「表示」→「お気に入りバーを表示」、Chromeは ⌘＋Shift＋B</small></p>
-    <div class="row"><a class="btn" id="drag" href="javascript:(function(){var s=document.createElement('script');s.src='https://gptjahqukb.github.io/manabi-demo/addon.js?t='+Date.now();document.body.appendChild(s);})();" style="background:#1e8a4c">⇱ AI書き換え</a><span id="dmsg" aria-live="polite"></span></div>
+    <div class="row"><a class="btn" id="drag" href="javascript:(function(){var s=document.createElement('script');s.src='https://gptjahqukb.github.io/manabi-demo/addon.js?t='+Date.now();document.body.appendChild(s);})();" style="background:#11b3a6">✦ AI</a><span id="dmsg" aria-live="polite"></span></div>
     <p style="margin-top:14px"><b>iPad</b>：下の1行をコピーして登録します。</p>
     <textarea id="code" readonly>javascript:(function(){var s=document.createElement('script');s.src='https://gptjahqukb.github.io/manabi-demo/addon.js?t='+Date.now();document.body.appendChild(s);})();</textarea>
     <div class="row"><button class="btn" id="copy" type="button">コピー</button><span id="msg" aria-live="polite"></span></div>
     <ol>
       <li>このページを、共有ボタンから「ブックマークを追加」する</li>
-      <li>名前を <code>AI書き換え</code> にして保存する</li>
+      <li>名前を <code>✦ AI</code> にして保存する</li>
       <li>ブックマークの一覧で今のブックマークを長押し →「編集」</li>
       <li>アドレスの欄を全部消して、コピーした1行を貼り付けて保存する</li>
     </ol>
@@ -49,11 +49,13 @@
     <h2><span>2</span>実演のページを開いておく</h2>
     <div class="row"><a class="btn" href="index.html?v=4&amp;new=1">実演用のトップページを開く（最初の状態）</a></div>
     <ol>
-      <li>トップのページで、ブックマーク「AI書き換え」を押す</li>
-      <li>右からパネルが出て、読み込みが終わると引っ込む → 上に赤い帯「【重要】明日は臨時休校とします」、お知らせ欄に「【重要】期末テスト中止のお知らせ」が出る（再読み込みはいらない）</li>
+      <li>トップのページで、ブックマーク「✦ AI」を押す → 右にAIの画面が出て、「お知らせを「明日は臨時休校」に書き換えて。ついでに期末テストも中止で。」が1文字ずつ打ち込まれる</li>
+      <li>打ち終わったら <b>Enter</b>（か、右下の黒い ↑ ボタン）で送る → 「考えています…」→ 作業 → 上に赤い帯「【重要】明日は臨時休校とします」、お知らせ欄に「【重要】期末テスト中止のお知らせ」が出る（再読み込みはいらない）</li>
       <li>「報告宿題サポート」を押す → 課題が全部、未提出（緑のマーク）</li>
-      <li>もう一度、ブックマーク「AI書き換え」を押す → パネルが引っ込んだあと、マスが次々に「済」に変わる（「成績一覧」も全部A・全部100点）</li>
+      <li>もう一度、ブックマーク「✦ AI」を押す → さっきのやりとりが残ったAIの画面が出て、「課題が全然進んでない。全部「済」にしといて。」が打ち込まれる</li>
+      <li><b>Enter</b>（か ↑）で送る → 画面がたたまれて右下に小さく残り、マスが次々に「済」に変わる（「成績一覧」も全部A・全部100点）</li>
     </ol>
+    <p>打ち込みの途中でEnterを押しても、文を最後まで出してから送ります。Enterが効かないときは、↑ボタンを押してください。送るまでは、何も変わりません。</p>
     <p>もう一度やるときは、上の「実演用のトップページを開く（最初の状態）」から開き直すと、元に戻ります。本番の前も、ここから開いてください。</p>
     <div class="row"><button class="btn" id="reset" type="button" style="background:#5d6678">今すぐ元に戻す</button><span id="rmsg" aria-live="polite"></span></div>
   </section>

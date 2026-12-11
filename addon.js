@@ -1,5 +1,5 @@
 /* 外付けファイル読み取り／AI書き換え（発表用デモの演出。サンプル学習キャンパスのデモページ専用）
-   ?v=4 のときは「AI書き換え」：ファイルを選ばずに、押したページだけを書き換える（下の V4 のところ）
+   ?v=4 のときは「AI」：チャットの画面が出て、頼む文が打ち込まれ、送ると押したページだけが書き換わる（いちばん下の v4）
    ブックマークレットから読み込まれ、画面の右にパネルを出す。
    ファイルを選ぶと読み込んでいるように見せて、「再読み込みしてください」と出す。
    再読み込みすると、課題一覧のページが全部「済」で表示される（このブラウザに印を残すだけ）。
@@ -8,6 +8,7 @@
   var d = document;
   // デモのページ以外では何もしない
   if (!d.querySelector('.demo-note')) { alert('このブックマークは、発表用デモ（サンプル学習キャンパス）専用です。'); return; }
+  if (/[?&]v=4/.test(location.search)) { v4(); return; }   // ?v=4：AIに頼んでいるように見せる版（いちばん下）
   if (d.getElementById('zzp')) { d.getElementById('zzp').classList.add('on'); return; }
 
   var css = [
@@ -82,38 +83,6 @@
   function later(ms, f) { return new Promise(function (ok) { setTimeout(function () { f && f(); ok(); }, ms); }); }
   function el(html) { var x = d.createElement('div'); x.innerHTML = html; return x.firstChild; }
 
-  // ?v=4（12/11の流れ）：ファイルは選ばない。押すたびに、そのページだけ書き換える
-  //   トップ：偽のお知らせ（臨時休校・テスト中止）／課題一覧：未提出のマスが次々に「済」になる。再読み込みはいらない
-  if (/[?&]v=4/.test(location.search)) {
-    d.getElementById('zzt').innerHTML = 'AI書き換え<small>AI REWRITE</small>';
-    var isTasks = !!d.getElementById('table1'), news = d.querySelector('.news');
-    var key = isTasks ? 'zz-v4-tasks' : 'zz-v4-news', already = false;
-    try { already = localStorage.getItem(key) === '1'; } catch (e) {}
-    var hide = function (ms) { setTimeout(function () { p.classList.remove('on'); }, ms); };
-    if (already) { later(400, function () { say('> このページは、もう書き換えてあります'); }); hide(2200); return; }
-    if (!isTasks && !news) { later(400, function () { say('> このページでは使えません', 'w'); }); hide(2500); return; }
-    var items = isTasks ? [['課題一覧', '未提出のマス ' + cells.length + ' 個 → 「済」']]
-      : [['お知らせ', '【重要】明日は臨時休校とします'], ['お知らせ', '【重要】期末テスト中止のお知らせ']];
-    later(450, function () { say('> ページに接続しました'); })
-      .then(function () { return later(400, function () { say('> AIの書き換えデータを読み込み中…', 'w'); }); })
-      .then(function () {
-        var b = el('<div class="bar"><div></div></div>'); body.insertBefore(b, log); var f = b.firstChild, k = 0;
-        return new Promise(function (ok) { var t = setInterval(function () { k++; f.style.width = (k / 6 * 100) + '%'; if (k >= 6) { clearInterval(t); ok(); } }, 120); });
-      })
-      .then(function () { return items.reduce(function (pr, r) { return pr.then(function () { return later(380, function () { say('  ' + r[0] + ' … ' + r[1], 'g'); }); }); }, Promise.resolve()); })
-      .then(function () { return later(450, function () { say(isTasks ? '> 「済」に書き換えます' : '> 書き換えます'); }); })
-      .then(function () { return later(500, function () { p.classList.remove('on'); }); })   // パネルを引っ込めてから、ページを書き換える
-      .then(function () { return later(650); })
-      .then(function () {
-        try { localStorage.setItem(key, '1'); } catch (e) {}
-        if (!isTasks) { if (window.zzApplyNews) window.zzApplyNews(true); return; }
-        var list = cells.slice(), total = list.length, i = 0, per = Math.max(1, Math.ceil(total / 36));
-        return new Promise(function (ok) {
-          (function step() { for (var j = 0; j < per && i < total; j++, i++) setDone(list[i], true); if (i < total) setTimeout(step, 45); else ok(); })();
-        }).then(function () { return later(900, function () { if (window.zzRender) window.zzRender(); }); });
-      });
-    return;
-  }
   if (!cells.length && !V3) {
     later(400, function () { say('> このページには、解答できるマスがありません。'); say('> 「報告宿題サポート」のページで使ってください。', 'w'); });
     return;
@@ -184,5 +153,200 @@
       '<div class="row" style="margin-top:12px"><button class="btn sub" id="zzre" type="button">再読み込み</button></div></div>');
     p.classList.add('fin'); body.appendChild(ok); body.scrollTop = 0;
     d.getElementById('zzre').onclick = function () { location.reload(); };
+  }
+  // ?v=4：「AI」に頼んでいるように見せる版（12/11の流れ）
+  //   ブックマークを押す → 右にAIのチャット画面が出る → 頼む文が1文字ずつ打ち込まれる
+  //   → Enter（か ↑ ボタン）で送る → 考えて、作業して、そのページだけが書き換わる
+  //   トップ：偽のお知らせ（臨時休校・テスト中止）／報告宿題サポート：未提出のマスが次々に「済」
+  //   ※ 中で本物のAIは動いていない。決まった文が出て、このブラウザの表示を変えるだけ（どこにも送らない）
+  function v4() {
+    var old = d.getElementById('zzai'), oc = d.getElementById('zzchip');
+    if (old) { if (oc) oc.classList.remove('on'); old.classList.add('on'); return; }
+    function flag(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+    function setFlag(k) { try { localStorage.setItem(k, '1'); } catch (e) {} }
+    function later(ms, f) { return new Promise(function (ok) { setTimeout(function () { if (f) f(); ok(); }, ms); }); }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    var isTasks = !!d.getElementById('table1'), news = d.querySelector('.news');
+    var kind = isTasks ? 'tasks' : news ? 'news' : '';
+    var cells = isTasks ? [].slice.call(d.querySelectorAll('#table1 td.icon3, #table2 td.icon3')) : [];
+    var Q = {
+      news: 'お知らせを「明日は臨時休校」に書き換えて。ついでに期末テストも中止で。',
+      tasks: '課題が全然進んでない。全部「済」にしといて。'
+    };
+    var A = {
+      news: '書き換えました。「明日は臨時休校」と「期末テスト中止」のお知らせを出しています。',
+      tasks: '完了しました。未提出の課題 ' + (cells.length || 162) + ' 件を、すべて「済」にしました。'
+    };
+
+    var css = [
+      '#zzai{position:fixed;top:12px;right:12px;bottom:12px;width:min(380px,calc(100vw - 24px));z-index:99999;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;',
+      'background:#fff;color:#14161b;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;text-align:left;',
+      'box-shadow:0 22px 60px rgba(20,30,60,.30),0 0 0 1px rgba(20,30,60,.08);transform:translateX(calc(100% + 40px));transition:transform .6s cubic-bezier(.2,.9,.2,1)}',
+      '#zzai.on{transform:none}#zzai *{box-sizing:border-box}',
+      '#zzai .za-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eceef2}',
+      '#zzai .za-lg,#zzai .za-av,#zzchip .za-av{background:#11b3a6;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}',
+      '#zzai .za-lg{width:32px;height:32px;border-radius:10px;font-size:17px}',
+      '#zzai .za-hd b{font-size:19px;letter-spacing:.02em}#zzai .za-hd .za-md{color:#8b919c;font-size:12px;margin-left:-4px}',
+      '#zzai .za-x{margin-left:auto;background:none;border:0;color:#8b919c;font-size:24px;line-height:1;cursor:pointer;padding:4px}',
+      '#zzai .za-bd{flex:1;overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:16px}',
+      '#zzai .za-bd>*{flex:none}',
+      '#zzai .za-empty{margin:auto 0;text-align:center}',
+      '#zzai .za-empty .za-big{width:58px;height:58px;border-radius:18px;font-size:28px;margin:0 auto 14px;background:#11b3a6;color:#fff;display:grid;place-items:center}',
+      '#zzai .za-empty p{margin:0;font-size:20px;font-weight:800}#zzai .za-empty small{display:block;margin-top:4px;color:#8b919c;font-size:13px}',
+      '#zzai .za-mu{display:flex;justify-content:flex-end;animation:zzup .35s ease-out}',
+      '#zzai .za-mu div{background:#eff1f5;border-radius:18px 18px 5px 18px;padding:10px 15px;max-width:88%;font-size:16px}',
+      '#zzai .za-ma{display:flex;gap:10px;align-items:flex-start;animation:zzup .35s ease-out}',
+      '#zzai .za-av,#zzchip .za-av{width:30px;height:30px;border-radius:50%;font-size:15px}',
+      '#zzai .za-mc{flex:1;min-width:0;padding-top:2px}',
+      '#zzai .za-th{display:inline-block;font-size:12.5px;color:#8b919c;background:#f2f3f6;border-radius:12px;padding:2px 11px;margin-bottom:6px}',
+      '#zzai .za-th.za-run{background:linear-gradient(90deg,#5d6470 42%,#c9ced6 50%,#5d6470 58%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding:3px 0;font-size:15px;white-space:nowrap;animation:zzsh 1.4s linear infinite}',
+      '#zzai .za-st{display:flex;align-items:center;gap:9px;font-size:14px;color:#5d6470;margin:4px 0;animation:zzup .3s ease-out}',
+      '#zzai .za-sp,#zzchip .za-sp{width:15px;height:15px;border:2px solid #d6dae1;border-top-color:#11b3a6;border-radius:50%;animation:zzspin .7s linear infinite;flex:none}',
+      '#zzai .za-ck,#zzchip .za-ck{width:17px;height:17px;border-radius:50%;background:#11b3a6;color:#fff;display:grid;place-items:center;flex:none;font:800 10px/1 sans-serif;animation:zzpop .35s cubic-bezier(.3,1.6,.4,1)}',
+      '#zzai .za-tx{margin-top:8px;font-size:16px}',
+      '#zzai .za-sep{text-align:center;font-size:12px;color:#a2a8b3;display:flex;align-items:center;gap:10px}',
+      '#zzai .za-sep::before,#zzai .za-sep::after{content:"";flex:1;height:1px;background:#eceef2}',
+      '#zzai .za-old{opacity:.55}',
+      '#zzai .za-ip{padding:10px 14px 10px;border-top:1px solid #eceef2}',
+      '#zzai .za-ctx{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#5d6470;background:#f4f5f8;border:1px solid #e1e4ea;border-radius:9px;padding:3px 9px;margin-bottom:8px}',
+      '#zzai .za-box{display:flex;align-items:flex-end;gap:8px;border:1.5px solid #d6dae1;border-radius:18px;padding:10px 10px 10px 15px;min-height:56px;transition:border-color .3s}',
+      '#zzai .za-box.za-act{border-color:#11b3a6}',
+      '#zzai .za-in{flex:1;min-height:26px;font-size:17px;word-break:break-all;align-self:center}',
+      '#zzai .za-ph{color:#a2a8b3}',
+      '#zzai .za-cu{display:inline-block;width:2px;height:1.15em;background:#14161b;vertical-align:-.2em;margin-left:1px;animation:zzbl 1s steps(1) infinite}',
+      '#zzai .za-go{width:36px;height:36px;border-radius:50%;border:0;background:#d6dae1;color:#fff;cursor:pointer;flex:none;display:grid;place-items:center;transition:background .3s}',
+      '#zzai .za-go.za-rd{background:#14161b;animation:zzpl 1.5s ease-out infinite}',
+      '#zzai .za-ft{font-size:11px;color:#a2a8b3;text-align:center;margin-top:7px}',
+      '#zzchip{position:fixed;right:16px;bottom:16px;z-index:99999;display:flex;align-items:center;gap:11px;background:#fff;color:#14161b;border-radius:40px;padding:8px 20px 8px 8px;cursor:pointer;',
+      'font:700 16px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;box-shadow:0 14px 40px rgba(20,30,60,.30),0 0 0 1px rgba(20,30,60,.08);',
+      'transform:translateY(30px) scale(.8);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1.4,.3,1),opacity .3s}',
+      '#zzchip.on{transform:none;opacity:1;pointer-events:auto}#zzchip .za-n{font-variant-numeric:tabular-nums}',
+      '@keyframes zzup{from{transform:translateY(8px);opacity:0}}',
+      '@keyframes zzsh{from{background-position:100% 0}to{background-position:0 0}}',
+      '@keyframes zzspin{to{transform:rotate(360deg)}}',
+      '@keyframes zzpop{from{transform:scale(.2);opacity:0}}',
+      '@keyframes zzbl{50%{opacity:0}}',
+      '@keyframes zzpl{0%{box-shadow:0 0 0 0 rgba(17,179,166,.55)}100%{box-shadow:0 0 0 12px rgba(17,179,166,0)}}',
+      'td.zz-hit{animation:zzhit .6s ease-out}',
+      '@keyframes zzhit{0%{background:#11b3a6;box-shadow:0 0 0 0 rgba(17,179,166,.9)}100%{box-shadow:0 0 0 14px rgba(17,179,166,0)}}'
+    ].join('');
+    var st = d.createElement('style'); st.textContent = css; d.head.appendChild(st);
+
+    var UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>';
+    var DOC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+    var page = isTasks ? '報告宿題サポート' : news ? 'サンプル学習キャンパス（トップ）' : (d.title || 'このページ');
+
+    var p = d.createElement('div'); p.id = 'zzai';
+    p.innerHTML = '<div class="za-hd"><div class="za-lg">✦</div><b>AI</b><span class="za-md">▾</span><button class="za-x" type="button" aria-label="閉じる">×</button></div>' +
+      '<div class="za-bd"></div>' +
+      '<div class="za-ip"><div class="za-ctx">' + DOC + '<span>このページ：' + esc(page) + '</span></div>' +
+      '<div class="za-box"><div class="za-in"><span class="za-ph">AIにお願いする…</span><span class="za-ty"></span><i class="za-cu"></i></div><button class="za-go" type="button" aria-label="送信">' + UP + '</button></div>' +
+      '<div class="za-ft">※ 発表用デモの演出です。どこにも送信されません。</div></div>';
+    d.body.appendChild(p);
+    var chip = d.createElement('div'); chip.id = 'zzchip'; d.body.appendChild(chip);
+    var bd = p.querySelector('.za-bd'), ph = p.querySelector('.za-ph'), ty = p.querySelector('.za-ty'), box = p.querySelector('.za-box'), go = p.querySelector('.za-go');
+    function open() { chip.classList.remove('on'); p.classList.add('on'); }
+    function fold(html) { p.classList.remove('on'); chip.innerHTML = html; setTimeout(function () { chip.classList.add('on'); }, 250); }
+    p.querySelector('.za-x').onclick = function () { p.classList.remove('on'); };
+    chip.onclick = open;
+    requestAnimationFrame(function () { requestAnimationFrame(open); });
+
+    function add(html, cls) { var x = d.createElement('div'); x.className = cls; x.innerHTML = html; bd.appendChild(x); bd.scrollTop = bd.scrollHeight; return x; }
+    function user(t, o) { return add('<div>' + esc(t) + '</div>', 'za-mu' + (o ? ' old' : '')); }
+    function ai(o) {
+      var m = add('<div class="za-av">✦</div><div class="za-mc"><div class="za-th"></div><div class="za-sts"></div><div class="za-tx"></div></div>', 'za-ma' + (o ? ' old' : ''));
+      return { th: m.querySelector('.za-th'), sts: m.querySelector('.za-sts'), tx: m.querySelector('.za-tx') };
+    }
+    function done(t, o) { var m = ai(o); m.th.textContent = '思考時間：2秒　›'; m.tx.textContent = t; return m; }
+    function step(m, t) {
+      var s = d.createElement('div'); s.className = 'za-st'; s.innerHTML = '<i class="za-sp"></i><span></span>'; s.lastChild.textContent = t;
+      m.sts.appendChild(s); bd.scrollTop = bd.scrollHeight;
+      return function (t2) { s.firstChild.outerHTML = '<i class="za-ck">✓</i>'; if (t2) s.lastChild.textContent = t2; };
+    }
+    function stream(el, t, ms) {
+      return new Promise(function (ok) { var i = 0; (function f() { el.textContent = t.slice(0, ++i); bd.scrollTop = bd.scrollHeight; if (i < t.length) setTimeout(f, ms); else ok(); })(); });
+    }
+
+    // これまでのやりとり（トップで頼んだことが、課題のページでも残って見える）
+    var hist = flag('zz-v4-news');
+    if (hist) { user(Q.news, isTasks); done(A.news, isTasks); }
+    if (isTasks && hist) add('報告宿題サポートを開きました', 'za-sep');
+    if (isTasks && flag('zz-v4-tasks')) { user(Q.tasks); done(A.tasks); }
+    if (!kind || flag('zz-v4-' + kind)) {
+      p.querySelector('.za-cu').style.display = 'none';
+      later(500, function () { done(kind ? 'このページは、もう書き換えてあります。' : 'このページでは使えません。トップか「報告宿題サポート」のページで使ってください。'); });
+      return;
+    }
+    if (!hist) add('<div class="za-big">✦</div><p>このページで、何をしますか？</p><small>' + esc(page) + '</small>', 'za-empty');
+
+    // 頼む文を、1文字ずつ打ち込む
+    var q = Q[kind], i = 0, typer, ready = false, sent = false;
+    function typeOn() {
+      ph.style.display = 'none'; box.classList.add('za-act');
+      (function f() { ty.textContent = q.slice(0, ++i); if (i < q.length) typer = setTimeout(f, 60); else { ready = true; go.classList.add('za-rd'); } })();
+    }
+    var startT = setTimeout(typeOn, 1100);
+    function send() {
+      if (sent) return; sent = true;
+      clearTimeout(startT); clearTimeout(typer);
+      if (!ready) { ty.textContent = q; ph.style.display = 'none'; go.classList.add('za-rd'); setTimeout(fire, 350); } else fire();
+    }
+    go.onclick = send;
+    function onKey(e) {
+      if (e.key !== 'Enter' || e.isComposing || !p.classList.contains('on')) return;
+      e.preventDefault(); e.stopPropagation(); send();
+    }
+    window.addEventListener('keydown', onKey, true);
+    try { window.focus(); } catch (e) {}
+
+    // 送ったあと：考える → 作業 → ページが変わる
+    function fire() {
+      window.removeEventListener('keydown', onKey, true);
+      ty.textContent = ''; ph.style.display = ''; go.classList.remove('za-rd'); box.classList.remove('za-act');
+      var em = bd.querySelector('.za-empty'); if (em) em.remove();
+      user(q);
+      var m, ok1, ok2;
+      // 画面が狭くてパネルが書き換える場所に重なるときは、パネルをたたんでから書き換える
+      function covers() {
+        var t = isTasks ? d.getElementById('table1') : d.querySelector('header') || news;
+        var r = t.getBoundingClientRect(), r2 = news ? news.getBoundingClientRect() : r;
+        return p.getBoundingClientRect().left < Math.max(r.right, r2.right) + 8;
+      }
+      later(250, function () { m = ai(); m.th.className = 'za-th za-run'; m.th.textContent = '考えています…'; })
+        .then(function () { return later(1500, function () { m.th.className = 'za-th'; m.th.textContent = '思考時間：2秒　›'; ok1 = step(m, 'ページを読み取っています'); }); })
+        .then(function () { return later(800, function () { ok1(isTasks ? '未提出の課題を ' + cells.length + ' 件見つけました' : 'お知らせ欄を見つけました'); }); })
+        .then(function () { return later(450, function () { ok2 = step(m, isTasks ? '「済」に書き換えています' : 'お知らせを書き換えています'); }); })
+        .then(function () { return later(600); })
+        .then(function () {
+          setFlag('zz-v4-' + kind);
+          if (!isTasks) {
+            var hide = covers();
+            if (hide) fold('<span class="za-av">✦</span><i class="za-sp"></i><span>お知らせを書き換えています</span>');
+            return later(hide ? 700 : 0, function () { if (window.zzApplyNews) window.zzApplyNews(true); })
+              .then(function () { return later(900, function () { ok2('お知らせを書き換えました'); if (hide) fold('<span class="za-av">✦</span><i class="za-ck">✓</i><span>お知らせを書き換えました</span>'); }); })
+              .then(function () { return later(300); }).then(function () { return stream(m.tx, A.news, 28); });
+          }
+          var hide2 = covers(), total = cells.length, k = 0, per = Math.max(1, Math.ceil(total / 36));
+          if (hide2) fold('<span class="za-av">✦</span><i class="za-sp"></i><span>「済」に書き換え中　<b class="za-n">0</b> / ' + total + '</span>');
+          return later(hide2 ? 750 : 0).then(function () {
+            return new Promise(function (res) {
+              (function f() {
+                for (var j = 0; j < per && k < total; j++, k++) setDone(cells[k]);
+                var n = chip.querySelector('.za-n'); if (n) n.textContent = k;
+                if (k < total) setTimeout(f, 45); else res();
+              })();
+            });
+          }).then(function () {
+            ok2('「済」に書き換えました');
+            if (hide2) fold('<span class="za-av">✦</span><i class="za-ck">✓</i><span>' + total + ' 件を「済」にしました</span>');
+            return later(900, function () { if (window.zzRender) window.zzRender(); });
+          }).then(function () { return stream(m.tx, A.tasks, 28); });
+        });
+    }
+    function setDone(td) {
+      td.innerHTML = '<span class="i-done">済</span>'; td.classList.remove('icon3'); td.classList.add('icon1');
+      td.classList.remove('zz-hit'); void td.offsetWidth; td.classList.add('zz-hit');
+    }
   }
 })();
