@@ -30,9 +30,9 @@
   #tub li.on { background: #fff; color: #333; }
   #tub li.off { background: #8fb59a; }
   #tub li.off a { color: #fff; text-decoration: none; }
-  #main { background: #fff; padding: 20px 0 30px; }
-  #main h3 { margin: 0 0 10px; background: var(--pale); color: var(--green); font-size: 22px; padding: 12px 60px; letter-spacing: 2px; font-weight: normal; }
-  #main h3.mt { margin-top: 40px; }
+  #main, #grades { background: #fff; padding: 20px 0 30px; }
+  #main h3, #grades h3 { margin: 0 0 10px; background: var(--pale); color: var(--green); font-size: 22px; padding: 12px 60px; letter-spacing: 2px; font-weight: normal; }
+  #main h3.mt, #grades h3.mt { margin-top: 40px; }
   .inner { padding: 0 58px; }
 
   /* アイコン説明（#icon_u1 / #icon_u2）：右向き矢印の白いラベルが横に並ぶ */
@@ -74,6 +74,18 @@
   #back { margin: 26px 20px 0; }
   #back a { display: inline-block; background: #999; color: #fff; padding: 6px 18px; text-decoration: none; font-weight: bold; }
   #footer { border-top: 1px solid #ccc; padding: 16px; text-align: center; color: #555; font-size: 14px; }
+  /* 成績一覧（チェックテスト：A・B・C／報告宿題：総合得点と内訳と提出日） */
+  .table3 td { width: 30px; height: 22px; font-size: 13px; font-weight: bold; }
+  .table3 td.ga { background: #3d8fd0; color: #fff; }
+  .table3 td.gb { background: #8cc5a6; color: #fff; }
+  .table3 td.gc { background: #f0c240; color: #fff; }
+  td.gp { background: #f2cdbd; }
+  .table4 td { width: 34px; height: 46px; vertical-align: top; padding: 3px 0 0; line-height: 1.05; }
+  .table4 .t { display: block; color: #1f3fae; font-size: 17px; letter-spacing: -.03em; }
+  .table4 .s { display: block; color: #3c9a3c; font-size: 9px; margin-top: 2px; letter-spacing: -.02em; }
+  .table4 .d { display: block; color: #333; font-size: 8.5px; margin-top: 1px; }
+  .legend3 { font-size: 17px; margin: 0 0 8px; }
+  .legend3 .k { color: #1f3fae; } .legend3 .g { color: #3c9a3c; }
 </style>
 </head>
 <body>
@@ -86,7 +98,7 @@
 
   <div id="contents">
     <h2>📝 報告宿題サポート<p><span class="gakuseki">学籍番号 <a href="#">0000000000</a></span><span>お名前　生徒　太郎さん</span></p></h2>
-    <ul id="tub"><li class="on">» 履修一覧</li><li class="off"><a href="#" id="scoreTab">» 成績一覧</a></li></ul>
+    <ul id="tub"></ul>
 
     <div id="main">
       <h3>スクーリング</h3>
@@ -116,6 +128,17 @@
           <span class="i-done">済</span> のアイコンをクリックすれば、解答状況が表示されます。</p>
         <table class="table2" id="table2"></table>
         <p class="foot"><span class="b">青色の済</span>はポータルで提出、<span class="r">赤色の済</span>はマークシート等で提出</p>
+      </div>
+    </div>
+    <div id="grades" hidden>
+      <div id="gmain">
+        <h3>チェックテスト</h3>
+        <div class="inner"><table class="table3" id="table3"></table></div>
+        <h3 class="mt">報告宿題</h3>
+        <div class="inner">
+          <p class="legend3">得点の見方　<span class="k">総合得点</span>　<span class="g">(左)知識・技能</span>　<span class="g">(右)思考・判断・表現</span>　提出日</p>
+          <table class="table4" id="table4"></table>
+        </div>
       </div>
     </div>
     <p id="back"><a href="index.html" id="backTop">← 戻る</a></p>
@@ -188,15 +211,54 @@
   });
   document.getElementById('table2').innerHTML = t2;
 
+  // 成績（チェックテストはA〜C、報告宿題は100点満点。書き換えたあと＝ZZ_FILLED は、全部A・全部100点）
+  function ctGrade(k, i) { if (window.ZZ_FILLED) return 'A'; var r = (k * 7 + i * 3) % 17; return r === 5 || r === 2 ? 'B' : r === 11 ? 'C' : 'A'; }
+  function repScore(k, i) { return window.ZZ_FILLED ? 100 : [100, 100, 98, 100, 96, 100, 92, 100, 97, 100, 93, 100][(k * 5 + i) % 12]; }
+  function split(total) { var left = 50 - Math.floor((100 - total) / 3); return [left, total - left]; }
+  var DATES = ['6/20', '6/24', '6/27', '7/25', '7/27', '7/30', '10/28', '10/29', '10/31', '11/25', '11/27', '11/29'];
+  var t3 = head(24);
+  subjects.forEach(function (s, k) {
+    t3 += '<tr><th scope="row">' + s.name + '</th>';
+    for (var i = 1; i <= 24; i++) {
+      if (i <= s.school[0]) { var g = ctGrade(k, i); t3 += '<td class="g' + g.toLowerCase() + '">' + g + '</td>'; }
+      else if (i <= s.school[1]) t3 += '<td class="gp">&nbsp;</td>';
+      else t3 += '<td>&nbsp;</td>';
+    }
+    t3 += '</tr>';
+  });
+  document.getElementById('table3').innerHTML = t3;
+  var t4 = head(12);
+  subjects.forEach(function (s, k) {
+    t4 += '<tr><th scope="row">' + s.name + '</th>';
+    for (var i = 1; i <= 12; i++) {
+      if (i <= s.report[0]) { var sc = repScore(k, i), sp = split(sc);
+        t4 += '<td><span class="t">' + sc + '</span><span class="s">' + sp[0] + '&nbsp;&nbsp;' + sp[1] + '</span><span class="d">' + DATES[i - 1] + '</span></td>'; }
+      else if (i <= s.report[0] + s.report[1].length) t4 += '<td class="gp">&nbsp;</td>';
+      else t4 += '<td>&nbsp;</td>';
+    }
+    t4 += '</tr>';
+  });
+  document.getElementById('table4').innerHTML = t4;
+  // タブ（履修一覧／成績一覧）。アドレスの最後が #grades なら、成績一覧から開く
+  function showTab(g) {
+    document.getElementById('main').hidden = g; document.getElementById('grades').hidden = !g;
+    document.getElementById('tub').innerHTML = g
+      ? '<li class="off"><a href="#" id="listTab">» 履修一覧</a></li><li class="on">» 成績一覧</li>'
+      : '<li class="on">» 履修一覧</li><li class="off"><a href="#" id="scoreTab">» 成績一覧</a></li>';
+  }
+  showTab(location.hash === '#grades');
+
   // マスを押したときの動き（元サイトと同じ：済→点数を表示、緑のマス→講義・宿題のページへ）
   document.addEventListener('click', function (e) {
     var td = e.target.closest('td.go');
     if (td) {
       if (td.dataset.href) { location.href = td.dataset.href; return; }
       var p = td.dataset.done.split('|');
-      demoAlert(subjects[p[0]].name + ' 第' + p[1] + '回\nWEBで受講済です。\n' + (window.ZZ_FILLED ? 100 : 70 + (p[1] * 7) % 31) + '点でした。（デモ）');
+      if (td.closest('table').id === 'table1') demoAlert(subjects[p[0]].name + ' 第' + p[1] + '回\nWEBで受講済です。\nチェックテスト：' + ctGrade(+p[0], +p[1]) + '（デモ）');
+      else demoAlert(subjects[p[0]].name + ' 第' + p[1] + '回\n提出済です。\n' + repScore(+p[0], +p[1]) + '点でした。（デモ）');
     }
-    if (e.target.id === 'scoreTab') { e.preventDefault(); demoAlert('成績一覧はデモでは準備中です。'); }
+    if (e.target.id === 'scoreTab') { e.preventDefault(); showTab(true); window.scrollTo(0, 0); }
+    if (e.target.id === 'listTab') { e.preventDefault(); showTab(false); window.scrollTo(0, 0); }
   });
 </script>
 <script src="dialog.js"></script>
