@@ -1,4 +1,5 @@
-/* 外付けファイル読み取り（発表用デモの演出。サンプル学習キャンパスのデモページ専用）
+/* 外付けファイル読み取り／AI書き換え（発表用デモの演出。サンプル学習キャンパスのデモページ専用）
+   ?v=4 のときは「AI書き換え」：ファイルを選ばずに、押したページだけを書き換える（下の V4 のところ）
    ブックマークレットから読み込まれ、画面の右にパネルを出す。
    ファイルを選ぶと読み込んでいるように見せて、「再読み込みしてください」と出す。
    再読み込みすると、課題一覧のページが全部「済」で表示される（このブラウザに印を残すだけ）。
@@ -81,6 +82,38 @@
   function later(ms, f) { return new Promise(function (ok) { setTimeout(function () { f && f(); ok(); }, ms); }); }
   function el(html) { var x = d.createElement('div'); x.innerHTML = html; return x.firstChild; }
 
+  // ?v=4（12/11の流れ）：ファイルは選ばない。押すたびに、そのページだけ書き換える
+  //   トップ：偽のお知らせ（臨時休校・テスト中止）／課題一覧：未提出のマスが次々に「済」になる。再読み込みはいらない
+  if (/[?&]v=4/.test(location.search)) {
+    d.getElementById('zzt').innerHTML = 'AI書き換え<small>AI REWRITE</small>';
+    var isTasks = !!d.getElementById('table1'), news = d.querySelector('.news');
+    var key = isTasks ? 'zz-v4-tasks' : 'zz-v4-news', already = false;
+    try { already = localStorage.getItem(key) === '1'; } catch (e) {}
+    var hide = function (ms) { setTimeout(function () { p.classList.remove('on'); }, ms); };
+    if (already) { later(400, function () { say('> このページは、もう書き換えてあります'); }); hide(2200); return; }
+    if (!isTasks && !news) { later(400, function () { say('> このページでは使えません', 'w'); }); hide(2500); return; }
+    var items = isTasks ? [['課題一覧', '未提出のマス ' + cells.length + ' 個 → 「済」']]
+      : [['お知らせ', '【重要】明日は臨時休校とします'], ['お知らせ', '【重要】期末テスト中止のお知らせ']];
+    later(450, function () { say('> ページに接続しました'); })
+      .then(function () { return later(400, function () { say('> AIの書き換えデータを読み込み中…', 'w'); }); })
+      .then(function () {
+        var b = el('<div class="bar"><div></div></div>'); body.insertBefore(b, log); var f = b.firstChild, k = 0;
+        return new Promise(function (ok) { var t = setInterval(function () { k++; f.style.width = (k / 6 * 100) + '%'; if (k >= 6) { clearInterval(t); ok(); } }, 120); });
+      })
+      .then(function () { return items.reduce(function (pr, r) { return pr.then(function () { return later(380, function () { say('  ' + r[0] + ' … ' + r[1], 'g'); }); }); }, Promise.resolve()); })
+      .then(function () { return later(450, function () { say(isTasks ? '> 「済」に書き換えます' : '> 書き換えます'); }); })
+      .then(function () { return later(500, function () { p.classList.remove('on'); }); })   // パネルを引っ込めてから、ページを書き換える
+      .then(function () { return later(650); })
+      .then(function () {
+        try { localStorage.setItem(key, '1'); } catch (e) {}
+        if (!isTasks) { if (window.zzApplyNews) window.zzApplyNews(true); return; }
+        var list = cells.slice(), total = list.length, i = 0, per = Math.max(1, Math.ceil(total / 36));
+        return new Promise(function (ok) {
+          (function step() { for (var j = 0; j < per && i < total; j++, i++) setDone(list[i], true); if (i < total) setTimeout(step, 45); else ok(); })();
+        }).then(function () { return later(900, function () { if (window.zzRender) window.zzRender(); }); });
+      });
+    return;
+  }
   if (!cells.length && !V3) {
     later(400, function () { say('> このページには、解答できるマスがありません。'); say('> 「報告宿題サポート」のページで使ってください。', 'w'); });
     return;

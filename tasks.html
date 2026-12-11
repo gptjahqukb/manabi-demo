@@ -157,8 +157,8 @@
     { name: '英語コミュニケーションⅢ', school: [24, 24], report: [12, []] },
     { name: '論理・表現Ⅰ',            school: [12, 12], report: [6, []] }
   ];
-  // 新しい実演用（URLに ?v=2）：全部が未提出の状態
-  if (/[?&]v=[23]/.test(location.search)) {
+  // 新しい実演用（URLに ?v=2／?v=3／?v=4）：全部が未提出の状態
+  if (/[?&]v=[234]/.test(location.search)) {
     var dl = ['12/5', '12/12', '12/19', '1/9', '1/16', '1/23', '1/30', '2/6', '2/13', '2/20', '2/27', '3/6'];
     subjects = [
       { name: '保健体育Ⅴ',               school: [0, 24], report: [0, dl.slice(0, 12)] },
@@ -171,11 +171,12 @@
     ];
     // 外付けファイル読み取りのあと（再読み込みすると、全部「済」になっている）
     var filled = false;
-    var fk = /[?&]v=3/.test(location.search) ? 'zz-v3-filled' : 'zz-v2-filled';
+    var fk = /[?&]v=3/.test(location.search) ? 'zz-v3-filled' : /[?&]v=4/.test(location.search) ? 'zz-v4-tasks' : 'zz-v2-filled';
     try { filled = localStorage.getItem(fk) === '1' || sessionStorage.getItem(fk) === '1'; } catch (e) {}
     window.ZZ_FILLED = filled;   // 書き換えたあとは、どのマスも100点に見せる
-    if (filled) subjects.forEach(function (s) { s.school[0] = s.school[1]; s.report[0] = s.report[1].length; s.report[1] = []; });
+    if (filled) fillAll();
   }
+  function fillAll() { subjects.forEach(function (s) { s.school[0] = s.school[1]; s.report[0] = s.report[1].length; s.report[1] = []; }); }
   var DONE = '<span class="i-done">済</span>';
 
   function head(n) {
@@ -186,6 +187,7 @@
     return h + '</tr>';
   }
 
+  function render12() {
   var t1 = head(24);
   subjects.forEach(function (s, k) {
     t1 += '<tr><th scope="row">' + s.name + '</th>';
@@ -210,12 +212,15 @@
     t2 += '</tr>';
   });
   document.getElementById('table2').innerHTML = t2;
+  }
+  render12();
 
   // 成績（チェックテストはA〜C、報告宿題は100点満点。書き換えたあと＝ZZ_FILLED は、全部A・全部100点）
   function ctGrade(k, i) { if (window.ZZ_FILLED) return 'A'; var r = (k * 7 + i * 3) % 17; return r === 5 || r === 2 ? 'B' : r === 11 ? 'C' : 'A'; }
   function repScore(k, i) { return window.ZZ_FILLED ? 100 : [100, 100, 98, 100, 96, 100, 92, 100, 97, 100, 93, 100][(k * 5 + i) % 12]; }
   function split(total) { var left = 50 - Math.floor((100 - total) / 3); return [left, total - left]; }
   var DATES = ['6/20', '6/24', '6/27', '7/25', '7/27', '7/30', '10/28', '10/29', '10/31', '11/25', '11/27', '11/29'];
+  function render34() {
   var t3 = head(24);
   subjects.forEach(function (s, k) {
     t3 += '<tr><th scope="row">' + s.name + '</th>';
@@ -239,6 +244,10 @@
     t4 += '</tr>';
   });
   document.getElementById('table4').innerHTML = t4;
+  }
+  render34();
+  // ?v=4：「AI書き換え」で全部を「済」にしたあと、成績一覧も全部A・全部100点に作り直す（再読み込みしなくてよい）
+  window.zzRender = function () { if (window.ZZ_FILLED) return; window.ZZ_FILLED = true; fillAll(); render12(); render34(); };
   // タブ（履修一覧／成績一覧）。アドレスの最後が #grades なら、成績一覧から開く
   function showTab(g) {
     document.getElementById('main').hidden = g; document.getElementById('grades').hidden = !g;
@@ -263,6 +272,6 @@
 </script>
 <script src="dialog.js"></script>
 <script src="fit.js"></script>
-<script>if (/[?&]v=3/.test(location.search)) document.getElementById('backTop').href = 'index.html?v=3';</script>
+<script>var zzv = (location.search.match(/[?&]v=([34])/) || [])[1]; if (zzv) document.getElementById('backTop').href = 'index.html?v=' + zzv;</script>
 </body>
 </html>
