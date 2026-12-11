@@ -150,6 +150,7 @@
     var filled = false;
     var fk = /[?&]v=3/.test(location.search) ? 'zz-v3-filled' : 'zz-v2-filled';
     try { filled = localStorage.getItem(fk) === '1' || sessionStorage.getItem(fk) === '1'; } catch (e) {}
+    window.ZZ_FILLED = filled;   // 書き換えたあとは、どのマスも100点に見せる
     if (filled) subjects.forEach(function (s) { s.school[0] = s.school[1]; s.report[0] = s.report[1].length; s.report[1] = []; });
   }
   var DONE = '<span class="i-done">済</span>';
@@ -193,7 +194,7 @@
     if (td) {
       if (td.dataset.href) { location.href = td.dataset.href; return; }
       var p = td.dataset.done.split('|');
-      demoAlert(subjects[p[0]].name + ' 第' + p[1] + '回\nWEBで受講済です。\n' + (70 + (p[1] * 7) % 31) + '点でした。（デモ）');
+      demoAlert(subjects[p[0]].name + ' 第' + p[1] + '回\nWEBで受講済です。\n' + (window.ZZ_FILLED ? 100 : 70 + (p[1] * 7) % 31) + '点でした。（デモ）');
     }
     if (e.target.id === 'scoreTab') { e.preventDefault(); demoAlert('成績一覧はデモでは準備中です。'); }
   });
