@@ -259,14 +259,31 @@
 })();
 </script>
 
-<!-- 12/11の流れ（?v=4）：ブックマーク「✦ AI」でAIの画面を出し、頼む文を送ると、その場で偽のお知らせが出る（再読み込みしない・ログイン画面は出さない）。
-     ?v=4&new=1 で最初の状態に戻る -->
+<!-- 12/11の流れ（?v=4）：ブックマーク「✦ AI」でAIの画面を出し、頼む文を送ると、その場で偽のお知らせ「期末テストの採点について」が出る
+     （再読み込みしない・ログイン画面は出さない）。お知らせを押すと、中身（全員100点として記録します）が開く。?v=4&new=1 で最初の状態に戻る -->
 <style>
   .zz-alert.zz-in { animation: zzdrop .7s cubic-bezier(.2,.9,.2,1); }
   @keyframes zzdrop { from { transform: translateY(-110%); opacity: 0; } }
+  .zz-alert.zz-v4 { cursor: pointer; }
   .news .zz-flash { animation: zzflash 2.4s ease-out; }
   @keyframes zzflash { 0%, 35% { background: #ffe58a; } 100% { background: transparent; } }
+  #m-notice .modal { width: min(600px, calc(100vw - 32px)); padding: 28px 30px 26px; font-size: 16px; line-height: 1.8; }
+  #m-notice .modal h3 { font-size: 20px; color: #c62828; border-left-color: #c62828; }
+  #m-notice .zz-date { color: #888; font-size: 13px; margin: -6px 0 14px; }
+  #m-notice p { margin: 0 0 12px; }
+  #m-notice .zz-big { font-size: 21px; font-weight: bold; color: #1d2433; background: #fff6d6; border-left: 5px solid #e0a800; padding: 12px 16px; margin: 16px 0; line-height: 1.6; }
+  #m-notice .zz-sign { text-align: right; color: #666; font-size: 14px; margin: 18px 0 0; }
 </style>
+<div class="overlay" id="m-notice"><div class="modal">
+  <button class="close" type="button" aria-label="閉じる">×</button>
+  <h3>【重要】期末テストの採点について</h3>
+  <div class="zz-date" id="zzNoticeDate"></div>
+  <p>生徒のみなさんへ</p>
+  <p>先日行った期末テストについて、お知らせします。</p>
+  <div class="zz-big">採点がめんどくさくなったので、今回の期末テストは、全員100点として記録します！</div>
+  <p>よい冬休みを過ごしてください。</p>
+  <p class="zz-sign">サンプル学習キャンパス　教務</p>
+</div></div>
 <script>
 (function () {
   if (!/[?&]v=4/.test(location.search)) return;
@@ -275,15 +292,22 @@
     try { ['zz-v4-news', 'zz-v4-tasks'].forEach(function (k) { localStorage.removeItem(k); sessionStorage.removeItem(k); }); } catch (e) {}
     try { history.replaceState(null, '', location.pathname + '?v=4'); } catch (e) {}
   }
+  var ov = document.getElementById('m-notice'), now = new Date();
+  var today = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate();
+  document.getElementById('zzNoticeDate').textContent = today;
+  function openNotice(e) { if (e) e.preventDefault(); ov.classList.add('open'); try { window.dispatchEvent(new Event('zznotice')); } catch (x) {} }   // AIの画面は右下にたたむ
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('close')) ov.classList.remove('open'); });
   var done = false;
   window.zzApplyNews = function (anim) {
     if (done) return; done = true;
-    var bar = document.createElement('div'); bar.className = 'zz-alert' + (anim ? ' zz-in' : '');
-    bar.innerHTML = '【重要】明日は臨時休校とします。<small>詳しくは「学校からのお知らせ」をご確認ください。</small>';
+    var bar = document.createElement('div'); bar.className = 'zz-alert zz-v4' + (anim ? ' zz-in' : '');
+    bar.innerHTML = '【重要】期末テストの採点について<small>詳しくは「学校からのお知らせ」をご確認ください。</small>';
+    bar.addEventListener('click', openNotice);
     var hd = document.querySelector('header'); hd.parentNode.insertBefore(bar, hd.nextSibling);
-    var dl = document.querySelector('.news'), now = new Date();
-    var dt = document.createElement('dt'); dt.innerHTML = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate() + '<span class="zz-new">NEW</span>';
-    var dd = document.createElement('dd'); dd.className = 'zz-hot'; dd.innerHTML = '<a href="#">【重要】期末テスト中止のお知らせ</a>';
+    var dl = document.querySelector('.news');
+    var dt = document.createElement('dt'); dt.innerHTML = today + '<span class="zz-new">NEW</span>';
+    var dd = document.createElement('dd'); dd.className = 'zz-hot'; dd.innerHTML = '<a href="#" id="zzNoticeLink">【重要】期末テストの採点について</a>';
+    dd.firstChild.addEventListener('click', openNotice);
     if (anim) { dt.className = 'zz-flash'; dd.className += ' zz-flash'; }
     dl.insertBefore(dd, dl.firstChild); dl.insertBefore(dt, dl.firstChild);
   };
