@@ -1,0 +1,11 @@
+Intergram（発表用の架空のSNS）で使っている写真：すべて Unsplash の無料素材（Unsplash License）
+p1 夕日の海      Sébastien Goldberg  https://unsplash.com/photos/hxMAXDhpAPY
+p2 ラーメン      Bayu Prahara        https://unsplash.com/photos/aaqalI_RTDg
+p3 白い猫        MAK                 https://unsplash.com/photos/6Ttvlr-VzsI
+p4 山と湖        Andreas Hobi        https://unsplash.com/photos/gvRmV5DPjbs
+p5 ラテ          Phil Desforges      https://unsplash.com/photos/Nw8wbiDE3gU
+p6 夜の街        Intrepid            https://unsplash.com/photos/GU8CEZReKxs
+p7 紅葉の湖      Danish Ali          https://unsplash.com/photos/upeWuXE_bhM
+p8 夕焼けの波    Fates               https://unsplash.com/photos/6c5IUJV6Hbw
+p9 猫            Roberto Cerda       https://unsplash.com/photos/smjYLH45IsI
+avatar.jpg は p9 の一部を切り抜いたもの

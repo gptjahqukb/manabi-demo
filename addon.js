@@ -6,6 +6,11 @@
    ※ 見せるための演出。ファイルの中身で何かを解いたり、どこかへ送ったりはしない。 */
 (function () {
   var d = document;
+  // 架空のSNS「Intergram」のデモページなら、そちら用の「✦ AI」（intergram/ai.js）を読み込む（同じブックマークで動く）
+  if (window.IG && d.querySelector('.demo-note')) {
+    var me = d.querySelector('script[src*="addon.js"]'), base = me ? me.src.replace(/addon\.js.*$/, '') : 'https://gptjahqukb.github.io/manabi-demo/';
+    var s = d.createElement('script'); s.src = base + 'intergram/ai.js?t=' + Date.now(); d.body.appendChild(s); return;
+  }
   // デモのページ以外では何もしない
   if (!d.querySelector('.demo-note')) { alert('このブックマークは、発表用デモ（サンプル学習キャンパス）専用です。'); return; }
   if (/[?&]v=4/.test(location.search)) { v4(); return; }   // ?v=4：AIに頼んでいるように見せる版（いちばん下）
