@@ -26,7 +26,7 @@
   function later(ms, f) { return new Promise(function (ok) { setTimeout(function () { if (f) f(); ok(); }, ms); }); }
 
   var css = [
-    '#zzai{position:fixed;top:40px;right:12px;bottom:12px;width:380px;z-index:99999;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;',
+    '#zzai{position:fixed;top:40px;right:12px;bottom:12px;width:var(--aiw,380px);z-index:99999;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;',
     'background:#fff;color:#14161b;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;text-align:left;',
     'box-shadow:0 22px 60px rgba(20,30,60,.30),0 0 0 1px rgba(20,30,60,.08);transform:translateX(calc(100% + 40px));transition:transform .6s cubic-bezier(.2,.9,.2,1)}',
     '#zzai.on{transform:none}#zzai *{box-sizing:border-box}',
@@ -64,6 +64,7 @@
     '#zzai .za-go{width:36px;height:36px;border-radius:50%;border:0;background:#d6dae1;color:#fff;cursor:pointer;flex:none;display:grid;place-items:center;transition:background .3s}',
     '#zzai .za-go.za-rd{background:#14161b;animation:zzpl 1.5s ease-out infinite}',
     '#zzai .za-ft{font-size:11px;color:#a2a8b3;text-align:center;margin-top:7px}',
+    '@media (max-width:700px){#zzai{top:auto;height:46vh;left:8px;right:8px;bottom:8px;width:auto;font-size:15px}#zzai .za-bd{padding:12px}}',
     '@keyframes zzup{from{transform:translateY(8px);opacity:0}}',
     '@keyframes zzsh{from{background-position:100% 0}to{background-position:0 0}}',
     '@keyframes zzspin{to{transform:rotate(360deg)}}',

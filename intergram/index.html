@@ -10,15 +10,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
   /* Intergram：発表用に作った架空のSNS（「インターナショナルコース」のもじり）。実在のサービスではない */
-  :root { --avail: calc(100vw - 60px); --ink: #121417; --mute: #6b7280; --line: #e3e6eb; --soft: #f4f6f9; --brand: #2563eb; --brand2: #22b8f0; }
+  :root { --aiw: clamp(300px, 30vw, 380px); --sdw: clamp(260px, 26vw, 360px); --avail: calc(100vw - 60px); --ink: #121417; --mute: #6b7280; --line: #e3e6eb; --soft: #f4f6f9; --brand: #2563eb; --brand2: #22b8f0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: #fff; color: var(--ink); }
   body { font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; }
   button { font: inherit; color: inherit; }
   .demo-note { position: fixed; left: 0; right: 0; top: 0; z-index: 50; background: #fff3cd; color: #6b5300; font-size: 12px; padding: 5px 14px; text-align: center; }
   .app { display: flex; min-height: 100vh; padding-top: 28px; transition: margin-right .6s cubic-bezier(.2,.9,.2,1); }
-  html.ig-ai { --avail: calc(100vw - 464px); }
-  html.ig-ai .app { margin-right: 404px; }
+  html.ig-ai { --avail: calc(100vw - var(--aiw) - 84px); }
+  html.ig-ai .app { margin-right: calc(var(--aiw) + 24px); }
 
   /* 左のメニュー */
   .side { position: sticky; top: 28px; height: calc(100vh - 28px); width: 236px; flex: none; border-right: 1px solid var(--line); padding: 22px 12px; display: flex; flex-direction: column; gap: 4px; }
@@ -36,7 +36,7 @@
 
   /* プロフィール */
   .main { flex: 1; min-width: 0; display: flex; justify-content: center; padding: 34px 28px 60px; }
-  .wrap { width: 100%; max-width: 900px; }
+  .wrap { width: 100%; max-width: 900px; container-type: inline-size; }
   .prof { display: flex; gap: 70px; align-items: center; padding: 0 40px 40px; border-bottom: 1px solid var(--line); }
   .ring { width: 162px; height: 162px; border-radius: 50%; padding: 5px; background: linear-gradient(135deg, var(--brand), var(--brand2)); flex: none; }
   .ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid #fff; display: block; }
@@ -46,6 +46,8 @@
   .ver { width: 22px; height: 22px; display: none; }
   .ver.on { display: inline-block; animation: pop .6s cubic-bezier(.3,1.6,.4,1); }
   .btn { border: 0; background: var(--soft); border-radius: 9px; padding: 7px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .stats span, .btn { white-space: nowrap; }
+  .mtop { display: none; }
   .stats { display: flex; gap: 38px; margin: 20px 0 16px; font-size: 16px; }
   .stats b { font-weight: 700; font-variant-numeric: tabular-nums; }
   .stats .fl b { display: inline-block; transition: color .3s; }
@@ -65,12 +67,12 @@
   /* 投稿を開いた画面 */
   .ov { position: fixed; left: 0; top: 28px; bottom: 0; right: 0; z-index: 40; background: rgba(0,0,0,.66); display: none; align-items: center; justify-content: center; padding: 30px; transition: right .6s cubic-bezier(.2,.9,.2,1); }
   .ov.open { display: flex; }
-  html.ig-ai .ov { right: 404px; }
+  html.ig-ai .ov { right: calc(var(--aiw) + 24px); }
   .ov .close { position: absolute; top: 10px; right: 18px; background: none; border: 0; color: #fff; font-size: 34px; cursor: pointer; line-height: 1; }
-  .pm { display: flex; background: #fff; border-radius: 6px; overflow: hidden; height: min(640px, calc(100vh - 110px), calc(var(--avail) - 360px)); transition: height .6s cubic-bezier(.2,.9,.2,1); box-shadow: 0 20px 70px rgba(0,0,0,.4); }
+  .pm { display: flex; background: #fff; border-radius: 6px; overflow: hidden; height: min(640px, calc(100vh - 110px), calc(var(--avail) - var(--sdw))); transition: height .6s cubic-bezier(.2,.9,.2,1); box-shadow: 0 20px 70px rgba(0,0,0,.4); }
   .pm .ph { height: 100%; aspect-ratio: 1; position: relative; background: #000; flex: none; }
   .pm .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pm .sd { width: 360px; flex: none; display: flex; flex-direction: column; min-width: 0; }
+  .pm .sd { width: var(--sdw); flex: none; display: flex; flex-direction: column; min-width: 0; }
   .pm .hd { display: flex; align-items: center; gap: 11px; padding: 14px 16px; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 14px; }
   .pm .hd img, .cm img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; }
   .pm .hd .ver { width: 16px; height: 16px; }
@@ -92,6 +94,60 @@
   .when { color: var(--mute); font-size: 11px; letter-spacing: .04em; margin-top: 4px; }
   .add { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 12px 16px; color: var(--mute); font-size: 14px; }
   .add span:last-child { margin-left: auto; color: #93c5fd; font-weight: 700; }
+  /* 狭い画面：メニューはアイコンだけ（AIの画面を出しているときは、少し広い画面でも） */
+  @media (max-width: 1100px) { .side { width: 76px; padding: 22px 10px; } .side .lb, .side .word { display: none; } .logo { padding: 6px 11px 26px; } }
+  @media (max-width: 1365px) { html.ig-ai .side { width: 76px; padding: 22px 10px; } html.ig-ai .side .lb, html.ig-ai .side .word { display: none; } html.ig-ai .logo { padding: 6px 11px 26px; } }
+  /* プロフィールの幅が狭いとき */
+  @container (max-width: 720px) {
+    .prof { gap: 32px; padding: 0 8px 30px; }
+    .ring { width: 124px; height: 124px; }
+    .uname { font-size: 20px; }
+    .r1 { gap: 8px; }
+    .stats { gap: 22px; font-size: 15px; margin: 14px 0 12px; }
+    .tabs { gap: 32px; }
+  }
+  @container (max-width: 500px) {
+    .prof { flex-wrap: wrap; gap: 14px 18px; padding: 0 4px 20px; align-items: center; }
+    .info { display: contents; }
+    .ring { width: 86px; height: 86px; padding: 3px; }
+    .ring img { border-width: 3px; }
+    .r1 { flex: 1; min-width: 0; gap: 8px; }
+    .uname { font-size: 18px; width: 100%; }
+    .btn { padding: 6px 11px; font-size: 13px; }
+    .stats { width: 100%; justify-content: space-around; gap: 8px; font-size: 14px; margin: 2px 0; }
+    .dn, .bio { width: 100%; font-size: 14px; margin: -8px 0 0; }
+    .tabs { gap: 28px; }
+  }
+  /* スマホ：上にロゴ、下にメニューのバー。投稿は縦に並べる */
+  @media (max-width: 700px) {
+    .mtop { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 30; background: #fff; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .mtop .mark { width: 28px; height: 28px; border-radius: 9px; }
+    .mtop .word { font-size: 22px; }
+    .demo-note { position: relative; font-size: 10.5px; padding: 5px 8px; }
+    .app { display: block; padding-top: 0; padding-bottom: 64px; }
+    html.ig-ai .app { margin-right: 0; }
+    .side { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 30; width: auto; height: 58px; padding: 0 8px; flex-direction: row; justify-content: space-around; align-items: center; background: #fff; border-right: 0; border-top: 1px solid var(--line); }
+    .side .logo, .side .pc, .side .lb { display: none; }
+    .nav { padding: 10px; gap: 0; }
+    .badge-n { left: 24px; top: 2px; }
+    .main { padding: 18px 12px 24px; }
+    .grid { gap: 2px; }
+    .ov, html.ig-ai .ov { right: 0; top: 0; padding: 12px; align-items: flex-start; }
+    .pm { flex-direction: column; height: auto; width: 100%; max-height: calc(100vh - 60px); }
+    .pm .ph { width: 100%; height: auto; max-height: 42vh; }
+    .pm .sd { width: 100%; min-height: 0; flex: 1; }
+    .pm .cms { max-height: 22vh; }
+    /* AIの画面（下半分）を出しているときは、投稿を上半分に小さくまとめる */
+    html.ig-ai .ov { bottom: calc(46vh + 14px); padding: 10px; }
+    html.ig-ai .ov .close { display: none; }
+    html.ig-ai .pm { flex-direction: row; height: 100%; max-height: none; }
+    html.ig-ai .pm .ph { width: 40%; height: 100%; max-height: none; aspect-ratio: auto; }
+    html.ig-ai .pm .sd { width: 60%; }
+    html.ig-ai .pm .hd, html.ig-ai .pm .add { display: none; }
+    html.ig-ai .pm .cms { max-height: none; padding: 8px 10px; gap: 9px; }
+    html.ig-ai .pm .cm { font-size: 12px; } html.ig-ai .pm .cm img, html.ig-ai .pm .cm .ci { width: 24px; height: 24px; font-size: 11px; }
+    html.ig-ai .pm .ft { padding: 6px 10px 8px; font-size: 13px; } html.ig-ai .acts { gap: 12px; margin-bottom: 2px; } html.ig-ai .acts svg { width: 22px; height: 22px; }
+  }
   .fly { position: absolute; bottom: 18%; font-size: 34px; pointer-events: none; animation: fly 1.8s ease-out forwards; }
   @keyframes fly { 0% { transform: translateY(0) scale(.4); opacity: 0; } 15% { opacity: 1; transform: translateY(-30px) scale(1); } 100% { transform: translateY(-330px) scale(1.15); opacity: 0; } }
   @keyframes pop { from { transform: scale(.2); opacity: 0; } }
@@ -100,20 +156,21 @@
 </head>
 <body>
 <div class="demo-note">※ 発表用に作った架空のSNSです。実在のサービスではありません。ログインや投稿はできません。</div>
+<header class="mtop"><div class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 9h17M3.5 15h17"/></svg></div><span class="word">Intergram</span></header>
 <div class="app">
   <aside class="side">
     <div class="logo">
       <div class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 9h17M3.5 15h17"/></svg></div>
       <span class="word">Intergram</span>
     </div>
-    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</a>
-    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>検索</a>
-    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>見つける</a>
-    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg>メッセージ</a>
-    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg>お知らせ<i class="badge-n" id="nbadge"></i></a>
-    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg>投稿する</a>
-    <a class="nav on"><img class="av" src="img/avatar.jpg" alt="">プロフィール</a>
-    <a class="nav more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>その他</a>
+    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span class="lb">ホーム</span></a>
+    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="lb">検索</span></a>
+    <a class="nav pc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span class="lb">見つける</span></a>
+    <a class="nav pc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/></svg><span class="lb">メッセージ</span></a>
+    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg><span class="lb">お知らせ</span><i class="badge-n" id="nbadge"></i></a>
+    <a class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/></svg><span class="lb">投稿する</span></a>
+    <a class="nav on"><img class="av" src="img/avatar.jpg" alt=""><span class="lb">プロフィール</span></a>
+    <a class="nav more pc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lb">その他</span></a>
   </aside>
 
   <main class="main"><div class="wrap">
